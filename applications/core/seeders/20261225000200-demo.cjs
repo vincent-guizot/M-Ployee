@@ -1,5 +1,8 @@
 "use strict";
-const { hash } = require("../config/password");
+const { hash } = require("../config/password.cjs");
+
+// Existing 16 employees preserved (IDs 1..16) + 4 mandatory accounts (IDs 17..20)
+// [name, job, deptId, locationId, managerId, joined, kind, skills, explicitEmail]
 const people = [
   [
     "Nadya Putri",
@@ -10,6 +13,7 @@ const people = [
     "2022-07-12",
     "Tetap",
     ["Figma", "UI Design", "User Research"],
+    "nadya.putri@mployee.com",
   ],
   [
     "Raka Pratama",
@@ -20,6 +24,7 @@ const people = [
     "2023-02-15",
     "Tetap",
     ["React", "TypeScript", "Git"],
+    "raka.pratama@mail.com",
   ],
   [
     "Aisyah Rahma",
@@ -30,6 +35,7 @@ const people = [
     "2024-09-09",
     "Tetap",
     ["SEO", "Copywriting", "Google Analytics"],
+    "aisyah.rahma@mployee.com",
   ],
   [
     "Dimas Arya",
@@ -40,6 +46,7 @@ const people = [
     "2021-05-03",
     "Tetap",
     ["Agile", "Product Strategy", "User Research"],
+    "dimas.arya@mail.com",
   ],
   [
     "Bagas Saputra",
@@ -50,6 +57,7 @@ const people = [
     "2023-06-08",
     "Tetap",
     ["Node.js", "PostgreSQL", "Git"],
+    "bagas.saputra@mployee.com",
   ],
   [
     "Keisha Tan",
@@ -60,6 +68,7 @@ const people = [
     "2025-02-10",
     "Kontrak",
     ["Recruitment", "HRIS", "Onboarding"],
+    "keisha.tan@mail.com",
   ],
   [
     "Kevin Wijaya",
@@ -70,6 +79,7 @@ const people = [
     "2022-08-18",
     "Tetap",
     ["Excel", "Accounting", "SQL"],
+    "kevin.wijaya@mployee.com",
   ],
   [
     "Citra Lestari",
@@ -80,6 +90,7 @@ const people = [
     "2025-04-23",
     "Kontrak",
     ["Illustrator", "Photoshop", "Figma"],
+    "citra.lestari@mail.com",
   ],
   [
     "Anita Prameswari",
@@ -90,6 +101,7 @@ const people = [
     "2019-03-27",
     "Tetap",
     ["Art Direction", "Figma", "Branding"],
+    "anita.prameswari@mployee.com",
   ],
   [
     "Agus Hidayat",
@@ -100,6 +112,7 @@ const people = [
     "2020-06-01",
     "Tetap",
     ["Agile", "Node.js", "TypeScript"],
+    "agus.hidayat@mail.com",
   ],
   [
     "Nadia Santika",
@@ -110,6 +123,7 @@ const people = [
     "2024-05-16",
     "Tetap",
     ["Copywriting", "Branding", "SEO"],
+    "nadia.santika@mployee.com",
   ],
   [
     "Rizky Aditya",
@@ -120,6 +134,7 @@ const people = [
     "2026-04-08",
     "Magang",
     ["SQL", "Google Analytics", "Excel"],
+    "rizky.aditya@mail.com",
   ],
   [
     "Vincent Santoso",
@@ -130,6 +145,7 @@ const people = [
     "2020-12-15",
     "Tetap",
     ["HRIS", "Recruitment", "Onboarding"],
+    "vincent@owner.com",
   ],
   [
     "Zahra Aulia",
@@ -140,6 +156,7 @@ const people = [
     "2026-05-10",
     "Kontrak",
     ["Recruitment", "Onboarding", "Excel"],
+    "zahra.aulia@mployee.com",
   ],
   [
     "Arif Nugroho",
@@ -150,6 +167,7 @@ const people = [
     "2018-02-01",
     "Tetap",
     ["Product Strategy", "Agile", "Branding"],
+    "arif.nugroho@mail.com",
   ],
   [
     "Monica Chandra",
@@ -160,8 +178,54 @@ const people = [
     "2021-11-10",
     "Tetap",
     ["Accounting", "Excel", "SQL"],
+    "monica.chandra@mployee.com",
+  ],
+  [
+    "Admin M-Ployee",
+    "HR Operations Admin",
+    5,
+    1,
+    13,
+    "2023-01-10",
+    "Tetap",
+    ["HRIS", "Onboarding", "Excel"],
+    "admin@mail.com",
+  ],
+  [
+    "Tests Account",
+    "QA Engineer",
+    2,
+    1,
+    10,
+    "2024-02-01",
+    "Tetap",
+    ["TypeScript", "Git", "SQL"],
+    "tests@mail.com",
+  ],
+  [
+    "Dino Pratama",
+    "Operations Manager",
+    4,
+    2,
+    15,
+    "2022-03-14",
+    "Tetap",
+    ["Agile", "Product Strategy", "Excel"],
+    "dino@mail.com",
+  ],
+  [
+    "Dina Kartika",
+    "Product Designer",
+    1,
+    1,
+    9,
+    "2024-07-01",
+    "Tetap",
+    ["Figma", "UI Design", "Branding"],
+    "dina@mail.com",
   ],
 ];
+
 const depts = [
   "Design",
   "Engineering",
@@ -174,27 +238,49 @@ const depts = [
 const cities = ["Jakarta", "Bandung", "Surabaya", "Yogyakarta", "Denpasar"];
 const day = (days) => new Date(Date.now() - days * 86400000).toISOString();
 
+const seededTables = [
+  "audit_logs",
+  "notifications",
+  "profile_change_requests",
+  "employee_documents",
+  "employment_histories",
+  "employee_skills",
+  "skills",
+  "skill_categories",
+  "user_roles",
+  "users",
+  "roles",
+  "employee_addresses",
+  "emergency_contacts",
+  "dependents",
+  "certifications",
+  "work_experiences",
+  "educations",
+  "employees",
+  "jobs",
+  "departments",
+  "locations",
+  "countries",
+  "regions",
+];
+
+function roleForId(id) {
+  if (id === 13 || id === 17) return 1; // Super Admin (vincent@owner.com, admin@mail.com)
+  if (id === 6) return 2; // HR Admin (keisha.tan@mail.com)
+  if ([9, 10, 15, 16, 4, 19].includes(id)) return 3; // Manager (incl. dino@mail.com)
+  return 4; // Karyawan (incl. tests@mail.com, dina@mail.com, nadya.putri@mployee.com)
+}
+
 module.exports = {
   async up(q) {
-    const password = process.env.SEED_PASSWORD;
-    if (
-      process.env.NODE_ENV !== "test" &&
-      (process.env.DATABASE_URL ||
-        !["127.0.0.1", "localhost"].includes(process.env.DB_HOST)) &&
-      password === "Mployee-demo-17!"
-    )
-      throw Error(
-        "Ganti SEED_PASSWORD sebelum membuat demo di database jarak jauh.",
+    const password = process.env.SEED_PASSWORD || "123";
+    if (process.env.NODE_ENV === "production" || password.length < 3) {
+      throw new Error(
+        "Demo seeder is for non-production environments and requires SEED_PASSWORD >= 3 chars.",
       );
-    if (
-      process.env.NODE_ENV === "production" ||
-      !password ||
-      password.length < 12
-    )
-      throw Error(
-        "Seeder hanya untuk pengembangan dan memerlukan SEED_PASSWORD minimal 12 karakter.",
-      );
-    const hashes = await Promise.all([13, 6, 9, 1].map(() => hash(password)));
+    }
+
+    const defaultPasswordHash = await hash(password);
     const jobs = people.map((p) => p[1]);
     const skillNames = Array.from(new Set(people.flatMap((p) => p[7])));
     const batch = [];
@@ -212,6 +298,7 @@ module.exports = {
         "name",
         names.map((s) => [s]),
       );
+
     named("regions", ["Asia Tenggara"]);
     insert("countries", "name,region", [["Indonesia", 1]]);
     insert(
@@ -225,20 +312,25 @@ module.exports = {
       depts.map((s) => [s, 1]),
     );
     named("jobs", jobs);
+
     const ids = people.map((_, i) => i + 1);
-    const mail = (id) =>
-      people[id - 1][0].toLowerCase().replace(" ", ".") + "@vsg.example";
+    const mail = (id) => people[id - 1][8];
+
+    // Topological insert order so manager FK always exists before subordinate rows
+    const employeeInsertOrder = [
+      15, 13, 9, 10, 16, 4, 1, 2, 3, 5, 6, 7, 8, 11, 12, 14, 17, 18, 19, 20,
+    ];
     insert(
       "employees",
       "id,name,email,phone,avatar,joined,manager,dept,job,location,kind,bio",
-      [15, 13, 9, 10, 16, 4, 1, 2, 3, 5, 6, 7, 8, 11, 12, 14].map((id) => {
+      employeeInsertOrder.map((id) => {
         const [name, job, d, l, m, start, kind] = people[id - 1];
         return [
           id,
           name,
           mail(id),
           "+62 812 0000 00" + String(id).padStart(2, "0"),
-          id - 1,
+          id <= 16 ? id - 1 : null,
           start,
           m,
           d,
@@ -254,26 +346,19 @@ module.exports = {
         ];
       }),
     );
+
     named("roles", ["Super Admin", "HR Admin", "Manager", "Karyawan"]);
     insert(
       "users",
       "id,employee,passwordHash,email,enabled",
-      ids.map((id) => [
-        id,
-        id,
-        hashes[[13, 6, 9, 1].indexOf(id)] || null,
-        mail(id),
-        [13, 6, 9, 1].includes(id),
-      ]),
+      ids.map((id) => [id, id, defaultPasswordHash, mail(id), true]),
     );
     insert(
       "user_roles",
       "user,role",
-      ids.map((id) => [
-        id,
-        id === 13 ? 1 : id === 6 ? 2 : [9, 10, 15, 16, 4].includes(id) ? 3 : 4,
-      ]),
+      ids.map((id) => [id, roleForId(id)]),
     );
+
     named("skill_categories", [
       "Design",
       "Engineering",
@@ -305,6 +390,7 @@ module.exports = {
       "employee,dept,job,location,manager,start,kind",
       people.map((p, i) => [i + 1, p[2], i + 1, p[3], p[4], p[5], p[6]]),
     );
+
     const schools = [
       "Universitas Indonesia",
       "Institut Teknologi Bandung",
@@ -407,15 +493,31 @@ module.exports = {
         "SELECT EXISTS (SELECT 1 FROM regions UNION ALL SELECT 1 FROM employees) AS present",
         { transaction },
       );
-      if (existing.present)
-        throw Error("Seeder dibatalkan. Database sudah berisi data.");
+      if (existing.present) {
+        // Idempotent re-run: ensure all seeded emails and passwords match without duplicating rows
+        for (let idx = 0; idx < people.length; idx += 1) {
+          const uid = idx + 1;
+          const targetEmail = mail(uid);
+          await q.sequelize.query(
+            'UPDATE employees SET email = $1 WHERE id = $2',
+            { bind: [targetEmail, uid], transaction },
+          );
+          await q.sequelize.query(
+            'UPDATE users SET email = $1, enabled = true, "passwordHash" = $2 WHERE id = $3',
+            { bind: [targetEmail, defaultPasswordHash, uid], transaction },
+          );
+        }
+        return;
+      }
+
       for (const [table, rows] of batch) {
-        if (!("id" in rows[0]))
+        if (!("id" in rows[0])) {
           rows.forEach((r, i) => {
             if (table !== "user_roles") r.id = i + 1;
           });
+        }
         await q.bulkInsert(table, rows, { transaction });
-        if ("id" in rows[0])
+        if ("id" in rows[0]) {
           await q.sequelize.query(
             "SELECT setval(pg_get_serial_sequence('" +
               table +
@@ -424,12 +526,16 @@ module.exports = {
               "))",
             { transaction },
           );
+        }
       }
     });
   },
-  async down() {
-    throw Error(
-      "Data contoh dapat terhubung ke entri baru. Gunakan basis data kosong untuk mengulang demo.",
-    );
+  async down(q) {
+    await q.sequelize.transaction(async (transaction) => {
+      await q.sequelize.query(
+        `TRUNCATE TABLE ${seededTables.join(", ")} RESTART IDENTITY CASCADE`,
+        { transaction },
+      );
+    });
   },
 };
