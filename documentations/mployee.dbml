@@ -1,0 +1,267 @@
+// PostgreSQL 17 · lihat migrations untuk batasan CHECK dan indeks parsial.
+
+Table "audit_logs" {
+  "id" int [pk, increment, not null]
+  "actor" int [not null]
+  "action" text [not null]
+  "employee" int
+  "created" timestamptz [not null]
+}
+
+Table "certifications" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "title" text [not null]
+  "detail" text [not null]
+  "start" date
+  "end" date
+}
+
+Table "countries" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+  "region" int [not null]
+}
+
+Table "departments" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+  "location" int
+}
+
+Table "dependents" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "title" text [not null]
+  "detail" text [not null]
+  "start" date
+  "end" date
+}
+
+Table "educations" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "title" text [not null]
+  "detail" text [not null]
+  "start" date
+  "end" date
+}
+
+Table "emergency_contacts" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "title" text [not null]
+  "detail" text [not null]
+  "start" date
+  "end" date
+}
+
+Table "employee_addresses" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "title" text [not null]
+  "detail" text [not null]
+  "start" date
+  "end" date
+  "country" int
+}
+
+Table "employee_documents" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "name" text [not null]
+  "type" text [not null]
+  "bytes" bytea [not null]
+  "size" int [not null]
+  "category" text [not null]
+  "expiry" date
+  "created" timestamptz [not null]
+  "verified" int
+}
+
+Table "employee_skills" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "skill" int [not null]
+  "level" smallint [not null]
+  "verified" int
+  indexes {
+    (employee, skill) [unique]
+  }
+}
+
+Table "employees" {
+  "id" int [pk, increment, not null]
+  "name" text [not null]
+  "email" text [not null, unique]
+  "phone" text [not null]
+  "avatar" int
+  "photo" bytea
+  "photoType" varchar
+  "bio" text [not null]
+  "joined" date [not null]
+  "active" boolean [not null]
+  "dept" int [not null]
+  "job" int [not null]
+  "location" int [not null]
+  "manager" int
+  "kind" text [not null]
+}
+
+Table "employment_histories" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "dept" int [not null]
+  "job" int [not null]
+  "location" int [not null]
+  "manager" int
+  "kind" text [not null]
+  "start" date [not null]
+  "end" date
+}
+
+Table "jobs" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+}
+
+Table "locations" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+  "country" int [not null]
+}
+
+Table "notifications" {
+  "id" int [pk, increment, not null]
+  "recipient" int [not null]
+  "message" text [not null]
+  "created" timestamptz [not null]
+  "seen" boolean [not null]
+  "target" text
+}
+
+Table "profile_change_requests" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "author" int [not null]
+  "reviewer" int
+  "before" jsonb [not null]
+  "after" jsonb [not null]
+  "status" text [not null]
+  "note" text
+  "created" timestamptz [not null]
+  "reviewed" timestamptz
+}
+
+Table "regions" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+}
+
+Table "roles" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+}
+
+Table "skill_categories" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+}
+
+Table "skills" {
+  "id" int [pk, increment, not null]
+  "name" text [not null, unique]
+  "category" int [not null]
+}
+
+Table "user_roles" {
+  "user" int [pk, not null]
+  "role" int [not null]
+}
+
+Table "users" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null, unique]
+  "email" text [not null, unique]
+  "enabled" boolean [not null]
+  "passwordHash" text
+  "sessionHash" varchar [unique]
+  "sessionExpiry" timestamptz
+}
+
+Table "work_experiences" {
+  "id" int [pk, increment, not null]
+  "employee" int [not null]
+  "title" text [not null]
+  "detail" text [not null]
+  "start" date
+  "end" date
+}
+
+Ref: "countries"."region" > "regions"."id"
+
+Ref: "locations"."country" > "countries"."id"
+
+Ref: "departments"."location" > "locations"."id"
+
+Ref: "employees"."dept" > "departments"."id"
+
+Ref: "employees"."job" > "jobs"."id"
+
+Ref: "employees"."location" > "locations"."id"
+
+Ref: "employees"."manager" > "employees"."id"
+
+Ref: "educations"."employee" > "employees"."id"
+
+Ref: "work_experiences"."employee" > "employees"."id"
+
+Ref: "certifications"."employee" > "employees"."id"
+
+Ref: "dependents"."employee" > "employees"."id"
+
+Ref: "emergency_contacts"."employee" > "employees"."id"
+
+Ref: "employee_addresses"."employee" > "employees"."id"
+
+Ref: "employee_addresses"."country" > "countries"."id"
+
+Ref: "users"."employee" - "employees"."id"
+
+Ref: "user_roles"."user" - "users"."id"
+
+Ref: "user_roles"."role" - "roles"."id"
+
+Ref: "skills"."category" > "skill_categories"."id"
+
+Ref: "employee_skills"."employee" > "employees"."id"
+
+Ref: "employee_skills"."skill" > "skills"."id"
+
+Ref: "employee_skills"."verified" > "users"."id"
+
+Ref: "employment_histories"."employee" > "employees"."id"
+
+Ref: "employment_histories"."dept" > "departments"."id"
+
+Ref: "employment_histories"."job" > "jobs"."id"
+
+Ref: "employment_histories"."location" > "locations"."id"
+
+Ref: "employment_histories"."manager" > "employees"."id"
+
+Ref: "employee_documents"."employee" > "employees"."id"
+
+Ref: "employee_documents"."verified" > "users"."id"
+
+Ref: "profile_change_requests"."employee" > "employees"."id"
+
+Ref: "profile_change_requests"."author" > "users"."id"
+
+Ref: "profile_change_requests"."reviewer" > "users"."id"
+
+Ref: "notifications"."recipient" > "users"."id"
+
+Ref: "audit_logs"."actor" > "users"."id"
+
+Ref: "audit_logs"."employee" > "employees"."id"
