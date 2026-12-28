@@ -18,7 +18,9 @@ import type {
   RecordKey,
   DialogState,
 } from "@/types/domain";
-import { mutate, ApiError } from "@/services/api";
+import { toastMessageFor } from "@/lib/error-messages";
+import { ApiError } from "@/services/api";
+import { workspaceApiService } from "@/services/workspace.service";
 export function useWorkspace(data: Workspace) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -168,7 +170,7 @@ export function useWorkspace(data: Workspace) {
     setBusy(true);
     setError("");
     try {
-      const res = await mutate(payload);
+      const res = await workspaceApiService.execute(payload);
       const d = await refresh();
       if (message) notice(message);
       if (after) after(d, res);
@@ -179,10 +181,9 @@ export function useWorkspace(data: Workspace) {
     } catch (e) {
       if (e instanceof ApiError && e.status === 401)
         useSession.getState().expire();
-      const message =
-        e instanceof Error ? e.message : "Gagal menyimpan perubahan.";
-      if (mod) setError(message);
-      else notice(message);
+      const msg = toastMessageFor(e, "Gagal menyimpan perubahan.");
+      if (mod) setError(msg);
+      else notice(msg);
     } finally {
       setBusy(false);
     }

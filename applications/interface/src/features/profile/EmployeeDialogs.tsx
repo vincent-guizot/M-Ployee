@@ -49,7 +49,7 @@ export function EmployeeDialogs({
   const { type, back } = mod,
     p = selected!,
     id = p?.id;
-  const done = (d: Workspace, r: Result) => {
+  const done = (d: Workspace, _r: Result) => {
     if (back)
       profile(
         d.employees.find((t) => t.id === id),
@@ -297,7 +297,7 @@ export function EmployeeDialogs({
               setPg(
                 Math.ceil(d.employees.filter((x) => x.active).length / per),
               );
-              profile(d.employees.find((x) => x.id === r.createdId));
+              profile(d.employees.find((x) => x.id === r?.createdId));
             }
           },
         ),
@@ -549,14 +549,14 @@ export function EmployeeDialogs({
           name="password"
           type="password"
           autoComplete="new-password"
-          minLength={12}
+          minLength={3}
           maxLength={128}
           label={
             mod.account?.hasPassword
               ? "Kata sandi baru (opsional)"
               : "Kata sandi awal"
           }
-          placeholder="Minimal 12 karakter"
+          placeholder="Minimal 3 karakter"
         />
         <Field label="Peran">
           <Select
