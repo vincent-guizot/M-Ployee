@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17
+    image: postgres:17-alpine
     environment:
       POSTGRES_USER: ${DB_USER:-mployee}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-mployee_dev_local}
@@ -8,7 +8,7 @@ services:
     volumes:
       - mployee_pg17:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-1000}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s

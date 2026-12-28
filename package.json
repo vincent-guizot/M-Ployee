@@ -1,6 +1,6 @@
 {
   "name": "m-ployee",
-  "version": "3.0.0",
+  "version": "1.0.0",
   "private": true,
   "workspaces": [
     "applications/interface",
@@ -10,24 +10,29 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "concurrently -k -n API,WEB \"npm run dev -w applications/core\" \"npm run dev -w applications/interface\"",
+    "dev": "concurrently -k -n API,UI \"npm run dev -w applications/core\" \"npm run dev -w applications/interface\"",
     "build": "npm run build --workspaces",
-    "typecheck": "npm run typecheck --workspaces",
     "start": "npm start -w applications/core",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm test -w applications/interface && npm test -w applications/core",
+    "db:create": "npm run db:create -w applications/core",
     "db:migrate": "npm run db:migrate -w applications/core",
     "db:seed": "npm run db:seed -w applications/core",
-    "db:setup": "npm run db:migrate && npm run db:seed",
-    "test": "npm test -w applications/interface && npm test -w applications/core",
+    "db:setup": "npm run db:setup -w applications/core",
+    "db:reset": "npm run db:reset -w applications/core",
     "db:bootstrap": "npm run db:bootstrap -w applications/core",
     "db:up": "docker compose --env-file applications/core/.env up -d --wait postgres",
     "db:stop": "docker compose --env-file applications/core/.env stop postgres",
     "format": "prettier --write \"applications/interface/src/**/*.{ts,tsx,css}\" \"applications/core/src/**/*.ts\""
   },
   "devDependencies": {
-    "concurrently": "^9.2.1",
-    "prettier": "^3.6.2",
-    "typescript": "~5.9.3",
     "@types/node": "^22.19.0",
-    "tsx": "^4.21.0"
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.2",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0"
   }
 }
