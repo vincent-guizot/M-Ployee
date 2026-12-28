@@ -1,26 +1,32 @@
 import { QueryTypes, Transaction } from "sequelize";
-import { db } from "../config/database";
-import type { Actor } from "../types/auth";
 import {
-  detailKeys,
+  isHrOrAdmin,
+  isSuperAdmin,
+  ownedEmployeeScope,
+} from "../../common/scope/index.js";
+import {
   Category,
-  Job,
-  Department,
-  Location,
-  Role,
-  Notification,
   Change,
+  Department,
+  detailKeys,
   Document,
-} from "../models";
+  Job,
+  Location,
+  Notification,
+  Role,
+} from "../../database/models/index.js";
+import { db } from "../../database/sequelize.js";
+import type { Actor } from "../../types/index.js";
 
 const employeeQuery = `SELECT e.id,e.name,e.email,e.phone,e.avatar,e.photo IS NOT NULL AS photo,e.bio,e.joined,e.active,e.manager,d.name dept,j.name job,l.name location,e.kind
 FROM employees e JOIN departments d ON d.id=e.dept JOIN jobs j ON j.id=e.job JOIN locations l ON l.id=e.location`;
+
 export class WorkspaceService {
-  static async load(me: Actor) {
-    const hr = me.role <= 2,
-      admin = me.role === 1;
-    const scope = hr ? {} : { employee: me.employee };
-    // One consistent snapshot of profiles, requests and navigation counters.
+  async loadSnapshot(me: Actor) {
+    const hr = isHrOrAdmin(me);
+    const admin = isSuperAdmin(me);
+    const scope = ownedEmployeeScope(me);
+
     return db.transaction(
       {
         isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ,
@@ -36,7 +42,7 @@ export class WorkspaceService {
         const visible = hr ? "" : " WHERE e.active";
         const named = {
           attributes: ["name"],
-          order: ["name"],
+          order: ["name" as const],
           raw: true,
           transaction,
         };
@@ -52,7 +58,12 @@ export class WorkspaceService {
           );
         }
         return {
-          me,
+          me: {
+            id: me.id,
+            employee: me.employee,
+            role: me.role,
+            contractRole: me.contractRole,
+          },
           employees: await select(employeeQuery + visible + " ORDER BY e.id"),
           jobs: await Job.findAll(named),
           departments: await Department.findAll(named),
@@ -108,3 +119,5 @@ export class WorkspaceService {
     );
   }
 }
+
+export const workspaceService = new WorkspaceService();
