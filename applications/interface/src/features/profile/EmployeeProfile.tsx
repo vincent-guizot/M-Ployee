@@ -274,7 +274,7 @@ export function EmployeeProfile({
           ))}
           {!skills(p.id).length && <p>Belum ada kompetensi.</p>}
         </div>
-        {Object.entries(recordTypes).map(([k, [title, a, b, I]], i) => {
+        {Object.entries(recordTypes).map(([k, [title, _a, _b, I]], i) => {
           if (i >= 3 && !edit) return null;
           const rows = members(k as RecordKey, p.id);
           return (
