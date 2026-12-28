@@ -1,102 +1,76 @@
 # M-Ployee
 
-Aplikasi pengelolaan profil karyawan yang dapat dijalankan di komputer sendiri. Proyek ini mempertahankan desain direktori Mployee, navbar, halaman Pusat Bantuan dan Pengaturan, serta alur persetujuan profil.
+Enterprise Information Management System (EIMS) untuk pengelolaan direktori, struktur organisasi, kompetensi, dokumen, dan persetujuan perubahan profil karyawan — diselaraskan dengan **Lighthouse Project Contract (`b8e72119`)**.
 
-## Mulai dengan data demo
+## Port standar proyek
 
-Siapkan Node.js 22.13+ atau 24, npm dan Docker dengan Docker Compose v2. Jalankan perintah berikut **di folder yang berisi package.json utama**. File `applications/interface/.env` dan `applications/core/.env` sudah tersedia di dalam ZIP.
+| Layanan | Host Port | URL Lokal |
+| --- | --- | --- |
+| Backend API (`applications/core`) | `3315` | `http://localhost:3315/api` |
+| Swagger OpenAPI UI | `3315` | `http://localhost:3315/api/docs` |
+| Frontend UI (`applications/interface`) | `5515` | `http://localhost:5515` |
+| PostgreSQL 17 (`postgres:17-alpine`) | `1000` → `5432` | `postgresql://postgres:postgres@localhost:1000/mployee` |
+
+## Mulai cepat dengan data demo
+
+Siapkan Node.js `>=22.13.0` (atau Node 24), npm, dan Docker dengan Docker Compose v2. Salin `.env.example` ke `.env` pada masing-masing aplikasi jika belum ada, lalu jalankan dari root monorepo:
 
 ```sh
-npm ci
+npm install
 npm run db:up
 npm run db:setup
 npm run dev
 ```
 
-Buka [M-Ployee lokal](http://localhost:5173) dan periksa [kesehatan API](http://127.0.0.1:4000/api/v1/health). Vite meneruskan permintaan `/api` ke Express. Perintah `db:up` hanya menjalankan PostgreSQL 17 di Docker. Jika Anda memakai PostgreSQL yang sudah terpasang atau Neon, lihat bagian koneksi di bawah.
+- Buka antarmuka di `http://localhost:5515`
+- Periksa kesehatan API di `http://localhost:3315/api/health`
+- Buka dokumentasi interaktif Swagger di `http://localhost:3315/api/docs`
 
-Untuk menjalankan kembali aplikasi setelah komputer dimatikan, jalankan `npm run db:up` dan `npm run dev`. Gunakan Ctrl+C untuk menghentikan aplikasi dan `npm run db:stop` untuk menghentikan database Docker. Volume data dipertahankan.
+### Akun demo (semua kata sandi: `123`)
 
-### Akun demo
+| Peran EIMS | Role Kontrak | Email | Hak akses utama |
+| --- | --- | --- | --- |
+| Super Admin (`1`) | `ADMIN` | `vincent@owner.com` | Pemilik, kelola karyawan, atur akun/peran, monitoring, audit log |
+| Super Admin (`1`) | `ADMIN` | `admin@mail.com` | Admin utama, kelola karyawan, atur akun/peran, monitoring, audit log |
+| HR Admin (`2`) | `ADMIN` | `keisha.tan@mail.com` | Kelola karyawan, tinjau pengajuan profil, verifikasi dokumen, monitoring |
+| Manager (`3`) | `MEMBER` | `dino@mail.com`, `anita.prameswari@mployee.com` | Verifikasi kompetensi anggota tim langsung |
+| Karyawan (`4`) | `MEMBER` | `tests@mail.com`, `dina@mail.com`, `nadya.putri@mployee.com` | Kelola catatan pribadi, unggah dokumen, ajukan perubahan profil |
 
-| Peran | Email | Contoh penggunaan |
-| --- | --- | --- |
-| Super Admin | vincent.santoso@vsg.example | Tambah karyawan, atur akun, lihat log |
-| HR Admin | keisha.tan@vsg.example | Tinjau pengajuan dan verifikasi dokumen |
-| Manager | anita.prameswari@vsg.example | Verifikasi kompetensi Nadya |
-| Karyawan | nadya.putri@vsg.example | Ajukan perubahan bio dan periksa status |
+Total 20 akun karyawan aktif ter-seed (5 akun wajib + 15 akun campuran `@mail.com` dan `@mployee.com`), semuanya menggunakan kata sandi `123` (`bcryptjs`). Seeder bersifat **idempoten** (`npm run db:seed` dapat dijalankan berulang tanpa menggandakan data).
 
-Kata sandi awal keempat akun lokal adalah `Mployee-demo-17!`. Ubah `SEED_PASSWORD` **sebelum** menjalankan seeder jika menginginkan kata sandi berbeda. Seeder menghasilkan 16 profil fiktif, empat akun aktif, dan tiga pengajuan. Mengubah file sesudah proses seeding tidak mengubah kata sandi yang sudah tersimpan.
+## Koneksi PostgreSQL 17 & Neon
 
-Coba masuk sebagai Nadya, lalu pilih **Persetujuan → Ajukan Perubahan**. Ubah bio dan kirim. Keluar dan masuk sebagai Keisha. Buka **Persetujuan → Tinjau** untuk memeriksa bio sebelum dan sesudah perubahan. Setelah disetujui, perubahan muncul di profil dan audit. Gunakan profil browser yang berbeda untuk membuka dua sesi bersamaan.
-
-## Koneksi PostgreSQL 17
-
-| Pilihan | Langkah |
+| Mode | Konfigurasi `applications/core/.env` |
 | --- | --- |
-| Docker lokal | Biarkan kedua URL kosong. Perintah `npm run db:up` memakai `compose.yaml` dan konfigurasi di `applications/core/.env`. |
-| PostgreSQL lokal | Buat database kosong bernama `mployee` milik pengguna yang memiliki izin membuat tabel. Sesuaikan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASSWORD` di `applications/core/.env`. Lewati `npm run db:up`. |
-| Neon | Gunakan proyek PostgreSQL 17 yang sesuai. Isi `DATABASE_URL` dengan URL koneksi dari Neon. Jika koneksi aplikasi memakai pooler, isi `DIRECT_URL` dengan URL langsung ke database dan branch yang sama untuk Sequelize CLI. Lewati `npm run db:up`. Ganti `SEED_PASSWORD` sebelum membuat demo jarak jauh. |
+| Lokal (`localhost:1000`) | `DB_HOST=localhost`, `DB_PORT=1000` (atau `DATABASE_URL=postgresql://postgres:...@localhost:1000/mployee`). |
+| PostgreSQL lokal mandiri | Sesuaikan port (mis. `5432`) dan kredensial pada `DATABASE_URL`/`DIRECT_URL` atau `DB_*`, lalu lewati `npm run db:up`. |
+| Neon PostgreSQL 17 | Isi `DATABASE_URL` dengan host `-pooler` (`?sslmode=require`) dan `DIRECT_URL` dengan host langsung untuk CLI migrasi. `npm run db:create` otomatis dilewati pada `*.neon.tech`. |
 
-```dotenv
-# Contoh pola URL saja. Gunakan hostname dan kata sandi dari proyek sendiri.
-DATABASE_URL=postgresql://USER:PASSWORD@HOST_POOLER/DBNAME?sslmode=require
-DIRECT_URL=postgresql://USER:PASSWORD@HOST_DIRECT/DBNAME?sslmode=require
-```
-
-Jika `DATABASE_URL` kosong, aplikasi menggunakan variabel `DB_*` lokal. Server memverifikasi sertifikat TLS untuk koneksi eksternal. Jika URL terisi dan koneksi gagal, aplikasi berhenti agar permintaan tulis tidak masuk ke database lain. Simpan URL hanya di backend. Variabel berawalan `VITE_` dapat dibaca browser.
-
-## Instalasi tanpa data contoh
-
-Untuk database kosong, pilih salah satu cara inisialisasi. `npm run db:setup` memasang data demo. Ikuti langkah berikut jika ingin membuat satu akun awal saja.
-
-1. Jalankan `npm ci`, siapkan database kosong, lalu jalankan `npm run db:migrate`.
-2. Aktifkan lima baris `ADMIN_*` di `applications/core/.env` dan isi nama, email, kata sandi unik minimal 12 karakter, telepon dan kota.
-3. Jalankan `npm run db:bootstrap`. Hapus variabel `ADMIN_*` setelah akun pertama tersedia.
-4. Masuk dengan akun awal. Tambah profil dari **Direktori Karyawan**, lalu atur email, kata sandi awal, peran dan status aktif melalui **Hak Akses**.
-
-## Struktur dan teknologi
-
-Monorepo memakai npm workspaces. Kedua aplikasi menggunakan TypeScript dengan pemeriksaan ketat. Versi dependensi terkunci dalam `package-lock.json`.
+## Arsitektur monorepo
 
 | Lokasi | Tanggung jawab |
 | --- | --- |
-| `applications/interface/src/app/` | Shell aplikasi, pembatasan halaman, dan 10 rute melalui React Router DOM dengan `createBrowserRouter` |
-| `applications/interface/src/features/` | Modul autentikasi, direktori, dasbor, struktur organisasi, kompetensi, dokumen, persetujuan, admin, profil, bantuan, dan pengaturan |
-| `applications/interface/src/components/ui/` | Komponen shadcn/ui. Konfigurasi berada di `applications/interface/components.json` |
-| `applications/interface/src/components/shared/` | Avatar, kolom input, pilihan, menu, dialog dan komponen lintas fitur |
-| `applications/interface/src/hooks/` | State interaksi daftar, pencarian, navigasi, dan dialog |
-| `applications/interface/src/stores/` | Zustand untuk data workspace dan siklus sesi. Data karyawan hanya berada di memori |
-| `applications/interface/src/constants/` | Menu, label peran, kategori dan pemetaan warna departemen |
-| `applications/interface/src/helpers/` | Format tanggal WIB, ID, pencocokan teks, data form dan ekspor CSV |
-| `applications/interface/src/services/` dan `types/` | Klien HTTP, pemetaan endpoint, tipe model dan payload |
-| `applications/interface/src/styles/` | Token warna Tailwind CSS 4 dan shadcn, CSS dasar, serta penyesuaian responsif |
-| `applications/core/src/routes/` | Endpoint Express versi 1 |
-| `applications/core/src/controllers/` | Class yang membaca input HTTP dan mengembalikan respons |
-| `applications/core/src/services/` | Class yang menerapkan izin, aturan bisnis dan transaksi |
-| `applications/core/src/middlewares/` | Pemeriksaan sesi, origin, dan penanganan error |
-| `applications/core/src/helpers/` | Skema validasi Zod dan kontrak respons |
-| `applications/core/src/models/` | Model dan relasi Sequelize untuk 23 tabel bisnis |
-| `applications/core/config/` dan `applications/core/src/config/` | Koneksi, konfigurasi CLI dan runtime, serta fungsi hash kata sandi |
-| `applications/core/migrations/` dan `applications/core/seeders/` | Migrasi dan data demo Sequelize CLI |
-| `documentations/` | [Kontrak dan rute API](documentations/API.md), [skema DBML](documentations/mployee.dbml), [panduan warna](documentations/Design.md) |
+| `applications/core/` | Express 5 (ESM) + Sequelize 6 (`.cjs` CLI, migrasi & seeder) + Zod + JWT (`jsonwebtoken` + `bcryptjs`) + Swagger UI (`/api/docs`) |
+| `applications/core/src/common/` | Validasi env (`config/env.ts`), 6-key response envelope (`contract/response.ts`), middleware (`request-id`, `auth`, `validate`, `error-handler`), paginasi, dan scope |
+| `applications/core/src/observability/` | Modul standar `/api/health`, `/api/version`, `/api/public`, `/api/public/employees` (masked, tanpa PII), `/api/monitoring`, `/api/activities`, `/api/stats` |
+| `applications/core/src/modules/` | Modul domain berbasis plain functions: `auth`, `workspace`, `employees`, `documents` |
+| `applications/interface/` | React 19 + Vite 8 + React Router DOM 7 (`src/routes/`) + Tailwind CSS 4.3.5 + Axios (`src/services/api.ts`) + TanStack Query v5 + Zustand + Vitest |
+| `documentations/` | [API.md](documentations/API.md), [DESIGN_SYSTEM.md](documentations/DESIGN_SYSTEM.md), [mployee.dbml](documentations/mployee.dbml), [PROJECT_CONTRACT.md](documentations/PROJECT_CONTRACT.md), [ARCHITECTURE.md](documentations/ARCHITECTURE.md), [CONVENTIONS.md](documentations/CONVENTIONS.md), [OBSERVABILITY.md](documentations/OBSERVABILITY.md), [PORTS.md](documentations/PORTS.md), [STACK.md](documentations/STACK.md), [DEFINITION_OF_DONE.md](documentations/DEFINITION_OF_DONE.md) |
 
-Interface (frontend) menggunakan React 19, Vite 8, React Router DOM 7, Tailwind CSS 4.3.5, shadcn/ui, Zustand 5, Framer Motion dan Lucide. Core (backend) menggunakan Node.js, Express 5, Sequelize 6, Sequelize CLI 6, pg, Multer, Helmet dan Zod. Proyek sudah diinisialisasi dengan `sequelize-cli init`. Konfigurasi `applications/core/.sequelizerc` menunjuk ke folder yang dipakai proyek. File migrasi, seeder, dan konfigurasi CLI memakai CommonJS agar dapat dijalankan langsung.
+### Keputusan penyelarasan arsitektur
+1. **Struktur folder**: Mempertahankan `applications/core`, `applications/interface`, dan `documentations/` pada level root monorepo, dengan susunan internal mengikuti kontrak (`common/`, `constants/`, `database/`, `helpers/`, `observability/`, `modules/` di backend; `routes/`, `services/`, `features/`, `components/QueryState.tsx`, `lib/query-client.ts`, `lib/error-messages.ts`, `styles/tokens.css`, `tests/` di frontend).
+2. **Autentikasi & Peran**: Mengadopsi penuh kontrak JWT Bearer (`accessToken` 15 menit dengan payload `{ sub, role, iat, exp }`, rotasi `refreshToken` 7 hari, hashing `bcryptjs`) sambil mempertahankan 4 level peran bisnis EIMS (`Super Admin`, `HR Admin` → `ADMIN`; `Manager`, `Karyawan` → `MEMBER`).
+3. **Identitas Database**: Mempertahankan **Integer Auto-Increment Primary Key** (`EMP-001` s/d `EMP-999`) pada 23 tabel relasional EIMS sesuai kesepakatan proyek.
 
-## Pengujian dan build
+## Perintah verifikasi & build
 
 ```sh
 npm run typecheck
+npm run lint
 npm test
 npm run build
 npm start
 ```
 
-- Jalankan pengujian integrasi dengan PostgreSQL lokal aktif. Test menggunakan `mployee_test` di 127.0.0.1, mengabaikan URL Neon dan mengisi data uji. Jika pengguna lokal tidak memiliki izin membuat database, buat `mployee_test` lebih dulu dan beri hak membuat tabel. Pastikan nama tersebut khusus untuk pengujian.
-- Setelah build, Express dapat menyajikan frontend dan API pada [satu port](http://localhost:4000). Hentikan mode dev sebelum menjalankan `npm start`.
-- Untuk server produksi, gunakan HTTPS, konfigurasi `NODE_ENV=production`, `APP_ORIGIN` sesuai alamat publik dan host yang sesuai dengan jaringan server. Sajikan antarmuka dan API pada origin yang sama. Gunakan kredensial unik dan cadangkan PostgreSQL. Simpan rahasia di pengelola rahasia server. Jangan gunakan akun demo untuk data personal.
-- File `.env` sengaja masuk dalam paket lokal. Git mengabaikannya. Salin `.env.example` ke `.env` di tiap aplikasi saat bekerja dari salinan Git.
-
-## Batasan versi mandiri
-
-Versi ini memakai akun email dan kata sandi dengan satu sesi aktif per akun. Preferensi tersimpan per akun dalam browser. Foto dan dokumen hingga 5 MB tersimpan sebagai bytea di PostgreSQL. Endpoint workspace mengirim satu snapshot yang difilter menurut peran. Untuk direktori berukuran besar, pertimbangkan paginasi server dan penyimpanan objek terpisah. Migrasi di paket membuat skema baru. Data, file, dan identitas ChatGPT dari situs privat tidak disalin.
+- `npm run test:unit -w applications/core` menjalankan pengujian konfigurasi, `bcryptjs`, helper murni, dan kontrak HTTP tanpa memerlukan koneksi database aktif.
+- `npm test` menjalankan Vitest pada `applications/interface` serta rangkaian integrasi penuh (`mployee_test` di `127.0.0.1`) pada `applications/core`.
