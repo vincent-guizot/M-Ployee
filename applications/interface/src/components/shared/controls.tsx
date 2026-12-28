@@ -1,15 +1,37 @@
-import { useEffect, useRef, useLayoutEffect } from "react";
+import { useEffect, useRef, useLayoutEffect, useState } from "react";
 import { ChevronDown, X, Search, type LucideIcon } from "lucide-react";
 import { deptColors } from "@/constants/workspace";
 import { cls } from "@/helpers/format";
 import type { Employee } from "@/types/domain";
-import { API } from "@/services/api";
+import { documentApiService } from "@/services/document.service";
 export function Avatar({ p, size = 42 }: { p: Employee; size?: number }) {
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const hasPhoto = Boolean(p?.photo);
+  const empId = p?.id ?? 0;
+  const rev = p?.rev || 0;
+
+  useEffect(() => {
+    if (!hasPhoto || !empId) {
+      setPhotoUrl(null);
+      return;
+    }
+    let active = true;
+    void documentApiService
+      .fetchPhotoObjectUrl(empId, rev)
+      .then((objectUrl) => {
+        if (active) setPhotoUrl(objectUrl);
+      })
+      .catch(() => {
+        if (active) setPhotoUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [hasPhoto, empId, rev]);
+
   if (!p) return null;
   const idx = p.avatar,
-    url = p.photo
-      ? API + "/employees/" + p.id + "/photo?v=" + (p.rev || 0)
-      : null;
+    url = hasPhoto ? photoUrl : null;
   return (
     <span
       className="avatar"

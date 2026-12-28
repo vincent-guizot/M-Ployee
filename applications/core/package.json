@@ -1,34 +1,50 @@
 {
   "name": "@mployee/core",
   "private": true,
-  "version": "3.0.0",
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
     "dev": "node --watch --import tsx src/server.ts",
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "test:unit": "node --import tsx --test tests/config.test.ts tests/http-contract.test.ts",
+    "test": "node tests/setup.cjs && node --import tsx --test --test-concurrency=1 tests/config.test.ts tests/http-contract.test.ts tests/contract.test.ts tests/workflows.test.ts",
+    "db:create": "node scripts/db-create.mjs",
     "db:migrate": "sequelize-cli db:migrate",
+    "db:migrate:deploy": "sequelize-cli db:migrate",
+    "db:migrate:undo": "sequelize-cli db:migrate:undo",
     "db:undo": "sequelize-cli db:migrate:undo",
     "db:seed": "sequelize-cli db:seed:all",
-    "test": "node tests/setup.cjs && node --import tsx --test tests/config.test.cjs tests/workflows.test.ts",
+    "db:seed:undo": "sequelize-cli db:seed:undo:all",
+    "db:setup": "npm run db:create && npm run db:migrate && npm run db:seed",
+    "db:reset": "sequelize-cli db:migrate:undo:all && npm run db:migrate && npm run db:seed",
     "db:bootstrap": "node --import tsx src/scripts/bootstrap.ts"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
-    "sequelize": "^6.37.8",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.1.1",
     "pg": "^8.16.3",
     "pg-hstore": "^2.3.4",
-    "sequelize-cli": "^6.6.5",
-    "multer": "^2.1.1",
-    "zod": "^3.25.76",
-    "helmet": "^8.1.0",
-    "express-rate-limit": "^8.2.1"
+    "sequelize": "^6.37.8",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.0.0",
-    "supertest": "^7.2.2",
-    "@types/supertest": "^6.0.3"
+    "@types/supertest": "^6.0.3",
+    "@types/swagger-ui-express": "^4.1.8",
+    "sequelize-cli": "^6.6.5",
+    "supertest": "^7.2.2"
   }
 }

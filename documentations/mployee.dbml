@@ -184,9 +184,9 @@ Table "users" {
   "employee" int [not null, unique]
   "email" text [not null, unique]
   "enabled" boolean [not null]
-  "passwordHash" text
-  "sessionHash" varchar [unique]
-  "sessionExpiry" timestamptz
+  "passwordHash" text [note: 'bcryptjs hash']
+  "sessionHash" varchar [unique, note: 'SHA-256 digest of active JWT refresh token']
+  "sessionExpiry" timestamptz [note: 'UTC expiration timestamp of active JWT refresh token']
 }
 
 Table "work_experiences" {

@@ -1,13 +1,17 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { login } from "@/services/api";
+import { readPreferences } from "@/features/settings/preferences";
+import { toastMessageFor } from "@/lib/error-messages";
+import { authApiService } from "@/services/auth.service";
 import { useSession } from "@/stores/session";
 export function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
+  const navigate = useNavigate();
   const refresh = useSession((s) => s.refresh);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -15,10 +19,15 @@ export function LoginPage() {
     setBusy(true);
     setError("");
     try {
-      await login(String(form.get("email")), String(form.get("password")));
+      const auth = await authApiService.login(
+        String(form.get("email")),
+        String(form.get("password")),
+      );
       await refresh();
+      const home = readPreferences(auth.user.id).home;
+      void navigate(`/${home}`, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Tidak dapat masuk.");
+      setError(toastMessageFor(err, "Tidak dapat masuk."));
       setBusy(false);
     }
   }

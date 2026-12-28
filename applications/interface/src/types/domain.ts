@@ -84,7 +84,12 @@ interface Named {
   name: string;
 }
 export interface Workspace extends Record<RecordKey, ProfileRecord[]> {
-  me: { id: number; employee: number; role: number };
+  me: {
+    id: number;
+    employee: number;
+    role: number;
+    contractRole?: "ADMIN" | "MEMBER";
+  };
   employees: Employee[];
   locations: Named[];
   departments: Named[];
@@ -139,7 +144,7 @@ export type Command = {
   data?: unknown;
   [k: string]: unknown;
 };
-export type Result = { id?: number; createdId?: number };
+export type Result = { id?: number; createdId?: number } | null;
 export interface DialogState {
   type: string;
   id?: number;

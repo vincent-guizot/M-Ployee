@@ -1,46 +1,51 @@
 import { z } from "zod";
-import { db } from "../config/database";
 import {
-  Region,
+  Audit,
+  Category,
   Country,
-  Location,
   Department,
-  Job,
   Employee,
   History,
-  User,
+  Job,
+  Location,
+  Region,
   Role,
+  User,
   UserRole,
-  Category,
-  Audit,
-} from "../models";
-import { passwords } from "../services/AuthService";
-import { email, password } from "../helpers/schema";
+} from "../database/models/index.js";
+import { db } from "../database/sequelize.js";
+import { passwords } from "../modules/auth/auth.service.js";
+import { emailSchema, passwordSchema } from "../modules/employees/employees.schema.js";
 
-// For a fresh installation without fictitious people. Never overwrite a populated database.
 async function bootstrap() {
   const input = z
     .object({
       ADMIN_NAME: z.string().trim().min(2).max(120),
-      ADMIN_EMAIL: email,
-      ADMIN_PASSWORD: password,
+      ADMIN_EMAIL: emailSchema,
+      ADMIN_PASSWORD: passwordSchema,
       ADMIN_PHONE: z.string().regex(/^[+() 0-9.-]{6,28}$/),
       ADMIN_CITY: z.string().trim().min(2).max(120),
     })
     .parse(process.env);
-  if (input.ADMIN_PASSWORD === "Mployee-demo-17!")
-    throw Error("Pilih kata sandi yang unik.");
+
+  if (input.ADMIN_PASSWORD === "Mployee-demo-17!") {
+    throw new Error("Choose a unique ADMIN_PASSWORD instead of the demo password.");
+  }
+
   const passwordHash = await passwords.hash(input.ADMIN_PASSWORD);
+
   await db.transaction(async (transaction) => {
     await db.query("SELECT pg_advisory_xact_lock(70317)", { transaction });
     if (
       (await User.count({ transaction })) ||
       (await Employee.count({ transaction })) ||
       (await Region.count({ transaction }))
-    )
-      throw Error(
-        "Hanya dapat digunakan pada database kosong sesudah migrasi.",
+    ) {
+      throw new Error(
+        "Bootstrap can only run against an empty migrated database.",
       );
+    }
+
     const region = await Region.create(
       { name: "Asia Tenggara" },
       { transaction },
@@ -129,23 +134,26 @@ async function bootstrap() {
       { transaction },
     );
   });
+
   console.log(
-    "Akun Super Admin dibuat. Hapus variabel ADMIN_* dari lingkungan runtime.",
+    "Initial Super Admin account created. Remove ADMIN_* variables from runtime env.",
   );
 }
+
 bootstrap()
   .catch((e) => {
-    if (e instanceof z.ZodError)
+    if (e instanceof z.ZodError) {
       console.error(
-        "Periksa konfigurasi",
+        "Invalid bootstrap configuration:",
         e.issues.map((i) => i.path.join(".")).join(", "),
       );
-    else
+    } else {
       console.error(
-        e.name === "Error"
+        e instanceof Error
           ? e.message
-          : "Gagal menyiapkan akun. Periksa migrasi dan koneksi.",
+          : "Failed to bootstrap initial admin account.",
       );
+    }
     process.exitCode = 1;
   })
   .finally(() => db.close());

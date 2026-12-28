@@ -1,0 +1,42 @@
+export * from "./workspace";
+
+export const ROUTE_PATHS = {
+  LOGIN: "/login",
+  DIRECTORY: "/directory",
+  DASHBOARD: "/dashboard",
+  APPROVALS: "/approvals",
+  ORG: "/org",
+  TALENT: "/talent",
+  DOCS: "/docs",
+  ACCESS: "/access",
+  AUDIT: "/audit",
+  HELP: "/help",
+  SETTINGS: "/settings",
+} as const;
+
+export const ERROR_CODE_MESSAGES: Record<string, string> = {
+  VALIDATION_ERROR: "Periksa kembali isian formulir yang belum sesuai.",
+  BAD_REQUEST: "Format permintaan tidak valid.",
+  UNAUTHORIZED: "Email atau kata sandi salah, atau sesi telah berakhir.",
+  FORBIDDEN: "Anda tidak memiliki izin untuk tindakan ini.",
+  NOT_FOUND: "Data yang diminta tidak ditemukan.",
+  CONFLICT: "Data sudah terdaftar atau mengalami konflik perubahan.",
+  PAYLOAD_TOO_LARGE: "Ukuran berkas melebihi batas maksimum 5 MB.",
+  UNPROCESSABLE: "Data terkait tidak ditemukan atau tidak dapat diproses.",
+  RATE_LIMITED: "Terlalu banyak percobaan. Silakan coba lagi beberapa saat lagi.",
+  INTERNAL_ERROR: "Server mengalami kendala saat memproses permintaan.",
+  FUTURE_JOIN_DATE: "Tanggal bergabung tidak boleh di masa depan.",
+  JOIN_DATE_LOCKED: "Tanggal bergabung dikunci untuk menjaga riwayat karier.",
+  HIERARCHY_CYCLE: "Atasan tidak aktif atau menyebabkan hierarki melingkar.",
+  EFFECTIVE_DATE_INVALID: "Periksa tanggal efektif terhadap riwayat karier.",
+  ACTIVE_SUBORDINATES: "Alihkan anggota tim aktif ke atasan lain terlebih dahulu.",
+  INACTIVE_MANAGER: "Aktifkan atau ubah atasan karyawan ini terlebih dahulu.",
+  PASSWORD_REQUIRED: "Isi kata sandi awal minimal 3 karakter.",
+  NO_PROFILE_CHANGES: "Belum ada perubahan pada data profil.",
+  PENDING_REQUEST_EXISTS: "Masih ada pengajuan perubahan yang menunggu peninjauan.",
+  REQUEST_ALREADY_REVIEWED: "Pengajuan perubahan ini sudah diproses sebelumnya.",
+  PROFILE_CHANGED_CONFLICT: "Profil telah berubah. Tolak dan minta pengajuan baru.",
+  REJECTION_NOTE_REQUIRED: "Isi alasan penolakan terlebih dahulu.",
+  INVALID_FILE_TYPE: "Gunakan berkas gambar (JPG, PNG, WebP) atau PDF yang valid hingga 5 MB.",
+  NETWORK_ERROR: "API tidak tersedia. Periksa koneksi ke server.",
+};

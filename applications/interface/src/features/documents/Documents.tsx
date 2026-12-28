@@ -17,7 +17,8 @@ import {
   Heading,
 } from "@/components/shared/controls";
 import type { Employee } from "@/types/domain";
-import { API } from "@/services/api";
+import { toastMessageFor } from "@/lib/error-messages";
+import { documentApiService } from "@/services/document.service";
 export function Documents({ ctx, p }: { ctx: WorkspaceContext; p?: Employee }) {
   const {
     data,
@@ -121,22 +122,30 @@ export function Documents({ ctx, p }: { ctx: WorkspaceContext; p?: Employee }) {
                 ) : (
                   <small>Menunggu</small>
                 )}
-                <a
-                  className="icon"
-                  href={API + "/documents/" + d.id}
-                  target="_blank"
+                <IconBtn
+                  icon={Eye}
                   title="Pratinjau"
-                  rel="noreferrer"
-                >
-                  <Eye />
-                </a>
-                <a
-                  className="icon"
+                  onClick={() => {
+                    void documentApiService
+                      .openDocument(d.id, d.name, false)
+                      .catch((e) =>
+                        ctx.notice(toastMessageFor(e, "Gagal membuka berkas.")),
+                      );
+                  }}
+                />
+                <IconBtn
+                  icon={Download}
                   title="Unduh"
-                  href={API + "/documents/" + d.id + "?download=1"}
-                >
-                  <Download />
-                </a>
+                  onClick={() => {
+                    void documentApiService
+                      .openDocument(d.id, d.name, true)
+                      .catch((e) =>
+                        ctx.notice(
+                          toastMessageFor(e, "Gagal mengunduh berkas."),
+                        ),
+                      );
+                  }}
+                />
                 <IconBtn
                   icon={Trash2}
                   title="Hapus dokumen"
