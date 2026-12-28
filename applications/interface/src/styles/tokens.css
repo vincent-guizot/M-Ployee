@@ -1,20 +1,70 @@
-/* Sumber tunggal untuk warna aplikasi, kelas Tailwind, dan komponen shadcn. */
+/* Single source of truth for brand scale, semantic tokens, typography, and shape (docs/DESIGN_SYSTEM.md). */
 :root {
-  --brand-50: #fff1e9;
-  --brand-500: #f65a20;
-  --brand-600: #e84a12;
-  --brand-700: #c43c0b;
-  --neutral-0: #fff;
+  /* 1. Brand scale */
+  --color-brand-50: #fff1e9;
+  --color-brand-100: #ffe0cf;
+  --color-brand-200: #ffc2a3;
+  --color-brand-300: #ff9c6e;
+  --color-brand-400: #fb7841;
+  --color-brand-500: #f65a20;
+  --color-brand-600: #e84a12;
+  --color-brand-700: #c43c0b;
+  --color-brand-800: #9c310d;
+  --color-brand-900: #7e2b0f;
+
+  --brand-50: var(--color-brand-50);
+  --brand-500: var(--color-brand-500);
+  --brand-600: var(--color-brand-600);
+  --brand-700: var(--color-brand-700);
+
+  --neutral-0: #ffffff;
   --neutral-50: #f7f8fa;
+  --neutral-100: #eef1f6;
   --neutral-200: #e5e8ee;
   --neutral-500: #687284;
   --neutral-900: #1d2231;
-  --success: #107557;
-  --warning: #a76009;
-  --destructive: #bd3b30;
-  --info: #365bbc;
-  --primary-border: #ee551e;
+
+  /* 2. Semantic tokens */
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-900);
+  --surface: var(--neutral-0);
+  --surface-foreground: var(--foreground);
+  --card: var(--neutral-0);
+  --card-foreground: var(--foreground);
+  --primary: var(--color-brand-500);
   --primary-hover: #e94b13;
+  --primary-light: var(--color-brand-50);
+  --primary-border: #ee551e;
+  --primary-foreground: var(--neutral-0);
+  --secondary: var(--neutral-50);
+  --secondary-hover: var(--neutral-100);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--color-brand-50);
+  --accent-hover: var(--color-brand-100);
+  --accent-foreground: var(--color-brand-700);
+  --muted: var(--neutral-50);
+  --muted-foreground: var(--neutral-500);
+  --border: var(--neutral-200);
+  --input: var(--border);
+  --ring: var(--color-brand-500);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+
+  --success: #107557;
+  --success-light: #e0f7ed;
+  --success-foreground: #0b543e;
+  --warning: #a76009;
+  --warning-light: #fff4db;
+  --warning-foreground: #6e3e05;
+  --destructive: #bd3b30;
+  --destructive-hover: #a12f25;
+  --destructive-light: #fdeceb;
+  --destructive-foreground: #ffffff;
+  --info: #365bbc;
+  --info-light: #e8f1ff;
+  --info-foreground: #1f3d8a;
+
+  /* Department semantic tags */
   --tag-purple-foreground: #7549c9;
   --tag-purple: #f1ebff;
   --tag-green-foreground: #148667;
@@ -29,37 +79,56 @@
   --tag-blue: #e8f1ff;
   --tag-slate-foreground: #576277;
   --tag-slate: #edf0f7;
-  --background: var(--neutral-50);
-  --foreground: var(--neutral-900);
-  --card: var(--neutral-0);
-  --card-foreground: var(--foreground);
-  --primary: var(--brand-500);
-  --primary-foreground: var(--neutral-0);
-  --secondary: var(--neutral-50);
-  --secondary-foreground: var(--foreground);
-  --accent: var(--brand-50);
-  --accent-foreground: var(--brand-700);
-  --muted: var(--neutral-50);
-  --muted-foreground: var(--neutral-500);
-  --border: var(--neutral-200);
-  --input: var(--border);
-  --ring: var(--brand-500);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
+
+  /* 3. Typography */
+  --font-display: Jakarta, "Plus Jakarta Sans", Arial, sans-serif;
+  --font-body: Jakarta, "Inter", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  /* 4. Shape */
   --radius: 0.75rem;
+  --shadow-sm: 0 1px 2px 0 rgb(29 34 49 / 0.05);
+  --shadow-md: 0 8px 24px -4px rgb(29 34 49 / 0.08);
+
+  /* Legacy aliases preserved for workspace stylesheet */
   --ink: var(--foreground);
   --line: var(--border);
   --warm: var(--accent);
   --dim: var(--background);
 }
+
+:root[data-theme="dark"] {
+  --background: #111520;
+  --foreground: #f2f4f8;
+  --surface: #181e2c;
+  --surface-foreground: #f2f4f8;
+  --card: #181e2c;
+  --card-foreground: #f2f4f8;
+  --secondary: #1f2738;
+  --secondary-hover: #283247;
+  --secondary-foreground: #f2f4f8;
+  --accent: #331c14;
+  --accent-foreground: #ff9c6e;
+  --muted: #1b2232;
+  --muted-foreground: #9ba5b7;
+  --border: #2a3347;
+  --input: #2a3347;
+  --popover: #181e2c;
+  --popover-foreground: #f2f4f8;
+}
+
 @theme inline {
-  --font-sans: Jakarta, Arial, sans-serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
   --color-brand: var(--brand-500);
   --color-brand-deep: var(--brand-700);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-card: var(--card);
