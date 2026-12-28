@@ -1,54 +1,56 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
-import { fullId, dateLabel, matches } from "../src/helpers/format";
+import { describe, expect, test } from "vitest";
+import { pages, groups } from "../src/constants/workspace";
 import {
   defaults,
   readPreferences,
   writePreferences,
 } from "../src/features/settings/preferences";
-import { pages, groups } from "../src/constants/workspace";
-test("ID dan pencarian direktori", () => {
-  assert.equal(fullId(9), "EMP-009");
-  assert.equal(fullId(1020), "EMP-1020");
-  assert.equal(matches(" REACT ", "Raka", "React", "Bandung"), true);
-  assert.equal(matches("EMP-001", "Nadya", fullId(1)), true);
-});
-test("Tanggal mengikuti waktu Jakarta", () => {
-  assert.equal(
-    dateLabel("2026-12-25T18:01:00Z", false, "numeric"),
-    "26/12/2026",
-  );
-  assert.equal(dateLabel(null, true, "short"), "–");
-});
-test("Preferensi akun terpisah dan nilai tidak sah diabaikan", () => {
-  const cache = new Map<string, string>();
-  Object.defineProperty(globalThis, "localStorage", {
-    configurable: true,
-    value: {
-      getItem: (key: string) => cache.get(key) ?? null,
-      setItem: (key: string, value: string) => cache.set(key, value),
-    },
+import { dateLabel, fullId, matches } from "../src/helpers/format";
+
+describe("UI formatting, preferences, and navigation", () => {
+  test("ID dan pencarian direktori", () => {
+    expect(fullId(9)).toBe("EMP-009");
+    expect(fullId(1020)).toBe("EMP-1020");
+    expect(matches(" REACT ", "Raka", "React", "Bandung")).toBe(true);
+    expect(matches("EMP-001", "Nadya", fullId(1))).toBe(true);
   });
-  assert.equal(
-    writePreferences(12, {
-      ...defaults,
-      view: "list",
-      per: 8,
-      home: "dashboard",
-    }),
-    true,
-  );
-  assert.equal(readPreferences(12).per, 8);
-  assert.equal(readPreferences(18).per, 12);
-  cache.set("m-ployee:preferences:12", '{"per":0,"home":"fake","mini":true}');
-  assert.deepEqual(readPreferences(12), { ...defaults, mini: true });
-  Reflect.deleteProperty(globalThis, "localStorage");
-});
-test("Navigasi mencakup bantuan dan pengaturan", () => {
-  assert.equal(pages.help, "Pusat Bantuan");
-  assert.equal(pages.settings, "Pengaturan");
-  assert.equal(
-    groups.flatMap(([, ...items]) => items).length + 2,
-    Object.keys(pages).length,
-  );
+
+  test("Tanggal mengikuti waktu Jakarta", () => {
+    expect(dateLabel("2026-12-25T18:01:00Z", false, "numeric")).toBe(
+      "26/12/2026",
+    );
+    expect(dateLabel(null, true, "short")).toBe("–");
+  });
+
+  test("Preferensi akun terpisah dan nilai tidak sah diabaikan", () => {
+    const cache = new Map<string, string>();
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (key: string) => cache.get(key) ?? null,
+        setItem: (key: string, value: string) => cache.set(key, value),
+      },
+    });
+    expect(
+      writePreferences(12, {
+        ...defaults,
+        view: "list",
+        per: 8,
+        home: "dashboard",
+      }),
+    ).toBe(true);
+    expect(readPreferences(12).per).toBe(8);
+    expect(readPreferences(18).per).toBe(12);
+    cache.set("m-ployee:preferences:12", '{"per":0,"home":"fake","mini":true}');
+    expect(readPreferences(12)).toEqual({ ...defaults, mini: true });
+    Reflect.deleteProperty(globalThis, "localStorage");
+  });
+
+  test("Navigasi mencakup bantuan dan pengaturan", () => {
+    expect(pages.help).toBe("Pusat Bantuan");
+    expect(pages.settings).toBe("Pengaturan");
+    expect(groups.flatMap(([, ...items]) => items).length + 2).toBe(
+      Object.keys(pages).length,
+    );
+  });
 });
