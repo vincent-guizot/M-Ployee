@@ -1,10 +1,11 @@
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
-import { router } from "./app/router";
+import { AppProviders } from "./app/providers";
+import { router } from "./routes";
 import "./styles/index.css";
+
 createRoot(document.getElementById("root")!).render(
-  <MotionConfig reducedMotion="user">
+  <AppProviders>
     <RouterProvider router={router} />
-  </MotionConfig>,
+  </AppProviders>,
 );
